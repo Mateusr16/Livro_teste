@@ -1,0 +1,77 @@
+@font-face { font-family: "Londrina Solid"; src: url(fontes/londrina-solid-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Londrina Solid"; src: url(fontes/londrina-solid-latin-900-normal.woff2) format("woff2"); font-weight: 900; font-display: block; }
+@font-face { font-family: Besley; src: url(fontes/besley-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+
+@property --texto { syntax: "<color>"; inherits: true; initial-value: #ffe9ee; }
+@property --papel { syntax: "<color>"; inherits: true; initial-value: #f29bb0; }
+
+:root {
+  --texto: #ffe9ee; --papel: #f29bb0; --parede: #1c62ad; --tinta: #1c1411;
+  transition: --texto .7s, --papel .7s;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--parede); }
+body { font: 500 1rem/1.55 Besley, Georgia, serif; color: var(--texto); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--papel); color: var(--tinta); }
+
+#palco { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; opacity: 0; transition: opacity .9s; }
+.pronto #palco { opacity: 1; }
+
+.historia {
+  position: fixed; left: clamp(1.5rem, 5vw, 6rem); bottom: clamp(2rem, 11vh, 7rem);
+  width: min(29vw, 27rem); pointer-events: none;
+  visibility: hidden; opacity: 0; transition: opacity .25s, visibility 0s .25s;
+}
+.pronto .historia.ativa { visibility: visible; opacity: 1; transition: opacity .6s .55s, visibility 0s .55s; }
+h1, h2 {
+  font: 900 clamp(3rem, 6.3vw, 7.5rem)/.82 "Londrina Solid", Impact, sans-serif;
+  letter-spacing: -.01em; margin-bottom: .28em; text-wrap: balance;
+}
+.historia p { font-size: clamp(1rem, 1.28vw, 1.3rem); white-space: nowrap; }
+
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--texto); outline-offset: 4px; }
+.papel {
+  pointer-events: auto; margin-top: 1.5rem; padding: .5rem 1.35rem .6rem 1.2rem;
+  font: 900 1.45rem/1.2 "Londrina Solid", Impact, sans-serif; color: var(--tinta); background: var(--papel);
+  clip-path: polygon(0 9%, 31% 3%, 62% 7%, 100% 0, 98.5% 48%, 100% 93%, 55% 97%, 24% 94%, 1.5% 100%, 1% 52%);
+  transition: transform .2s cubic-bezier(.2, .8, .3, 1);
+}
+.papel:hover { transform: rotate(-1.5deg) scale(1.04); }
+.papel:active { transform: scale(.97); }
+.papel:focus-visible { outline-offset: -5px; outline-color: var(--tinta); }
+
+nav { position: fixed; right: clamp(1rem, 3vw, 3rem); bottom: clamp(1rem, 4vh, 2.5rem); display: flex; align-items: center; gap: .5rem; opacity: 0; transition: opacity .6s .4s; }
+.pronto nav { opacity: 1; }
+nav button { min-height: 48px; }
+nav svg { display: block; width: 48px; height: 48px; padding: 11px; fill: currentColor; transition: transform .2s; }
+#virar:hover svg { transform: translateX(4px); }
+#voltar:hover svg { transform: translateX(-4px); }
+nav button:disabled { opacity: .3; cursor: default; }
+nav button:disabled svg { transform: none !important; }
+#som { font: 400 1.3rem/1 "Londrina Solid", Impact, sans-serif; margin-right: .75rem; padding: 0 .25rem; border-bottom: 2px solid transparent; }
+#som:hover, #som[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }
+
+#carga { position: fixed; inset: 0; display: grid; place-content: center; gap: .9rem; text-align: center; padding: 2rem; transition: opacity .5s, visibility 0s .5s; pointer-events: none; }
+#carga p { font: 400 1.7rem/1.2 "Londrina Solid", Impact, sans-serif; max-width: 26ch; }
+#carga div { height: 10px; background: rgb(0 0 0 / .25); }
+#carga i { display: block; height: 100%; background: var(--papel); transform: scaleX(0); transform-origin: left; }
+.pronto #carga { opacity: 0; visibility: hidden; }
+
+/* em pé: livro em cima, versos embaixo */
+@media (max-aspect-ratio: 105/100) {
+  .historia { left: 1.4rem; right: 1.4rem; width: auto; bottom: calc(5.2rem + env(safe-area-inset-bottom)); }
+  h1, h2 { font-size: clamp(2.9rem, 14vw, 6rem); margin-bottom: .2em; }
+  .historia p { font-size: clamp(.98rem, 4.1vw, 1.5rem); line-height: 1.45; }
+  .papel { margin-top: 1rem; }
+  nav { left: 1.4rem; right: .6rem; bottom: calc(.8rem + env(safe-area-inset-bottom)); }
+  #som { margin-right: auto; }
+}
+/* deitado e baixo: celular na horizontal */
+@media (max-height: 480px) and (min-aspect-ratio: 105/100) {
+  .historia { bottom: 1rem; }
+  h1, h2 { font-size: clamp(2.2rem, 13vh, 4rem); margin-bottom: .15em; }
+  .historia p { font-size: .84rem; line-height: 1.4; }
+  .papel { margin-top: .6rem; font-size: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) { *, :root { transition-duration: .01s !important; transition-delay: 0s !important; } }
