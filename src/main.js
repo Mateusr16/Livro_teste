@@ -118,14 +118,14 @@ async function comecar() {
   });
 
   // roda do mouse: levanta a página aos poucos; passou do ponto, ela vira
-  let trava = false, ocioso;
+  let trava = false, ocioso, virou = 0;
   addEventListener('wheel', (e) => {
     e.preventDefault(); clearTimeout(ocioso);
-    ocioso = setTimeout(() => { trava = false; const d = alvo - parada; if (Math.abs(d) > 0.001) ir(Math.abs(d) > 0.1 ? parada + Math.sign(d) : parada); }, 170);
-    if (trava) return;
+    ocioso = setTimeout(() => { trava = false; const d = alvo - parada; if (Math.abs(d) > 0.001) virou = performance.now(), ir(Math.abs(d) > 0.1 ? parada + Math.sign(d) : parada); }, 170);
+    if (trava || performance.now() - virou < 750) return; // uma rolada, uma folha
     const px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
     alvo = Math.min(FINAL, Math.max(0, Math.min(parada + 1, Math.max(parada - 1, alvo + px / 750))));
-    if (Math.abs(alvo - parada) > 0.55) { trava = true; ir(parada + Math.sign(alvo - parada)); }
+    if (Math.abs(alvo - parada) > 0.55) { trava = true; virou = performance.now(); ir(parada + Math.sign(alvo - parada)); }
   }, { passive: false });
 
   // arrastar segura a página na mão
